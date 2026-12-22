@@ -14,6 +14,15 @@
     cmd(on ? 'playVideo' : 'pauseVideo');
     playBtn.textContent = on ? 'Pause film' : 'Play film';
   }
+  var muteBtn = document.getElementById('mute-btn');
+  var muted = true;
+  muteBtn.addEventListener('click', function () {
+    muted = !muted;
+    cmd(muted ? 'mute' : 'unMute');
+    if (!muted) { cmd('setVolume'.replace('setVolume','playVideo')); }
+    muteBtn.textContent = muted ? 'Sound on' : 'Mute';
+    muteBtn.setAttribute('aria-pressed', String(!muted));
+  });
   playBtn.addEventListener('click', function () { setPlaying(!playing); });
   reduce.addEventListener('change', function () { setPlaying(!reduce.matches); });
   video.addEventListener('load', function () { if (reduce.matches) setTimeout(function () { setPlaying(false); }, 1500); });
