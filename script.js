@@ -5,21 +5,18 @@
   var menu = document.getElementById('mobile-menu');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function setPlaying(on) {
-    if (on) {
-      var p = video.play();
-      if (p && p.catch) p.catch(function () {});
-    } else {
-      video.pause();
-    }
+  var playing = true;
+  function cmd(fn) {
+    video.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: [] }), '*');
   }
-
-  video.muted = true;
-  video.addEventListener('play', function () { playBtn.textContent = 'Pause film'; });
-  video.addEventListener('pause', function () { playBtn.textContent = 'Play film'; });
-  playBtn.addEventListener('click', function () { setPlaying(video.paused); });
+  function setPlaying(on) {
+    playing = on;
+    cmd(on ? 'playVideo' : 'pauseVideo');
+    playBtn.textContent = on ? 'Pause film' : 'Play film';
+  }
+  playBtn.addEventListener('click', function () { setPlaying(!playing); });
   reduce.addEventListener('change', function () { setPlaying(!reduce.matches); });
-  if (reduce.matches) setPlaying(false);
+  video.addEventListener('load', function () { if (reduce.matches) setTimeout(function () { setPlaying(false); }, 1500); });
 
   function toggleMenu() {
     var open = menu.hasAttribute('hidden');
